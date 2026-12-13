@@ -13,6 +13,6 @@
       "edgeToEdgeEnabled": true,
       "permissions": []
     },
-    "plugins": ["expo-router", "expo-secure-store", "expo-sqlite"]
+    "plugins": ["expo-router", "expo-sqlite"]
   }
 }

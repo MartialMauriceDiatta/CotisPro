@@ -1,11 +1,6 @@
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import {
-  db,
-  getContributions,
-  getMembers,
-  monthBounds,
-} from "@/core/database/database";
+import { getContributions, getMembers } from "@/core/database/database";
 import { formatFCFA, formatDate } from "@/core/utils/format";
 
 export function escapeHtml(value: string) {

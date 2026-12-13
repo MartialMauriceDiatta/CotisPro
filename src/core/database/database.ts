@@ -5,15 +5,9 @@ export const db = SQLite.openDatabaseSync("cotispro.db");
 
 export function initializeDatabase() {
   db.execSync(`
+    DROP TABLE IF EXISTS MANAGER;
     PRAGMA foreign_keys = ON;
     PRAGMA journal_mode = WAL;
-
-    CREATE TABLE IF NOT EXISTS MANAGER (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
 
     CREATE TABLE IF NOT EXISTS MEMBERS (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -139,14 +133,15 @@ export function createContribution(
   amount: number,
   paymentDate: string,
   note?: string,
-) {
+): { id: number; reference: string } {
   if (!Number.isInteger(amount) || amount <= 0)
     throw new Error("Le montant doit être un entier strictement positif");
   if (!validateDate(paymentDate)) throw new Error("Date de versement invalide");
   if (!db.getFirstSync("SELECT id FROM MEMBERS WHERE id = ?", memberId))
     throw new Error("Membre inexistant");
 
-  return db.withTransactionSync(() => {
+  let created: { id: number; reference: string } | null = null;
+  db.withTransactionSync(() => {
     const reference = generateReference();
     const createdAt = new Date().toISOString();
     const result = db.runSync(
@@ -167,8 +162,10 @@ export function createContribution(
       JSON.stringify({ memberId, amount, paymentDate, reference }),
       createdAt,
     );
-    return { id: result.lastInsertRowId, reference };
+    created = { id: result.lastInsertRowId, reference };
   });
+  if (!created) throw new Error("Versement non enregistré");
+  return created;
 }
 
 export function cancelContribution(id: number, reason: string) {

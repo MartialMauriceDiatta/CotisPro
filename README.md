@@ -4,8 +4,7 @@ Application Android hors ligne de gestion des cotisations mensuelles, construite
 
 ## Fonctionnalités
 
-- Compte responsable local initialisé au premier démarrage
-- Authentification locale hachée avec Expo Crypto et stockage sécurisé
+- Accès direct à l'application, sans écran de connexion
 - Tableau de bord calculé depuis SQLite
 - Gestion des membres actifs/inactifs
 - Versements indépendants en montants entiers FCFA
@@ -33,9 +32,9 @@ src/types/           Types TypeScript
 tests/               Tests Jest
 ```
 
-## Limite de sécurité
+## Sécurité et accès
 
-L'application ne possède pas de serveur. Le mot de passe n'est pas conservé en clair : seul un hachage est enregistré. Sur un appareil Android compromis ou si la base est accessible physiquement, les protections locales peuvent être contournées. Cette solution convient à un responsable seul hors ligne, pas à une authentification bancaire ou à une identité publique.
+Cette version ne contient aucune authentification. Toute personne ayant accès à l'appareil peut ouvrir l'application et consulter les données locales. Les informations restent sur l'appareil mais ne bénéficient pas d'une protection par mot de passe.
 
 ## SQLite
 

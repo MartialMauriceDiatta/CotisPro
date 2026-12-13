@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
-import { Plus, Search, UserRoundPen } from "lucide-react-native";
+import { Plus, Search } from "lucide-react-native";
 import { colors } from "@/core/theme/colors";
 import {
   createMember,

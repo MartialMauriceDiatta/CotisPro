@@ -18,6 +18,26 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --runInBand
-      - run: npx eas-cli build --platform android --profile preview --non-interactive --no-wait
+
+      - name: Build Android APK with EAS
+        id: eas-build
+        run: |
+          npx eas-cli build --platform android --profile preview --non-interactive --json --wait > eas-build.json
+          node -e "const fs=require('fs'); const data=JSON.parse(fs.readFileSync('eas-build.json','utf8')); const item=Array.isArray(data)?data[0]:data; const url=item?.artifacts?.buildUrl || item?.artifacts?.build_url || item?.buildArtifact?.buildUrl || item?.buildArtifact?.url || item?.buildUrl || item?.artifactUrl || item?.url; if(!url) throw new Error('URL APK EAS introuvable'); fs.writeFileSync('apk-url.txt', url); console.log(url);"
         env:
           EAS_TOKEN: ${{ secrets.EAS_TOKEN }}
+
+      - name: Download APK
+        run: |
+          APK_URL=$(cat apk-url.txt)
+          curl --fail --location --retry 3 --output CotisPro.apk "$APK_URL"
+          test -s CotisPro.apk
+          ls -lh CotisPro.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CotisPro-Android-APK
+          path: CotisPro.apk
+          if-no-files-found: error
+          retention-days: 30
