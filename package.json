@@ -9,8 +9,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
-    "test": "jest --runInBand",
-    "build:preview": "eas build --platform android --profile preview --non-interactive"
+    "test": "jest --runInBand"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

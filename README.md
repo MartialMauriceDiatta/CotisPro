@@ -42,18 +42,13 @@ Le fichier local `cotispro.db` contient les tables `MANAGER`, `MEMBERS`, `CONTRI
 
 ## Build Android APK
 
-1. Créer un compte Expo et un projet EAS.
-2. Installer EAS CLI : `npm install -g eas-cli`.
-3. Configurer : `eas login` puis `eas build:configure`.
-4. Créer le secret GitHub `EAS_TOKEN`.
-5. Pousser sur `main` ou lancer manuellement le workflow `CotisPro Android APK`.
-6. Télécharger l'APK depuis l'onglet Builds EAS, ou depuis les artefacts si le workflow est étendu à récupérer le fichier.
+Le workflow GitHub Actions génère le projet Android avec Expo Prebuild, compile un APK debug avec Gradle et publie le fichier `app-debug.apk` comme artefact. Aucun compte Expo, secret ou service EAS n'est nécessaire.
 
-Le profil `preview` dans `eas.json` utilise `internal` et `buildType: apk`.
+Pour lancer le build, pousser sur `main` ou démarrer manuellement `CotisPro Android APK` depuis l'onglet Actions. Une fois terminé, télécharger `CotisPro-Android-APK` dans les artefacts de l'exécution.
 
 ## Installation sur Android
 
 1. Autoriser l'installation depuis la source choisie dans les paramètres Android.
 2. Installer le fichier `.apk` téléchargé.
 3. Ouvrir CotisPro.
-4. Créer le premier compte responsable.
+4. Les données sont stockées localement sur l'appareil.
