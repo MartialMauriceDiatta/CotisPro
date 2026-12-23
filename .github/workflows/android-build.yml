@@ -5,44 +5,36 @@ on:
     branches: [main]
   workflow_dispatch:
 
-concurrency:
-  group: android-apk-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  quality-and-build:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: subosito/flutter-action@v2
         with:
-          node-version: 22
-          cache: npm
+          flutter-version: "3.35.0"
+          cache: true
 
-      - run: npm ci --legacy-peer-deps
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test -- --runInBand
+      - name: Generate Android platform files without replacing Dart sources
+        run: |
+          flutter create --platforms=android --org com.cotispro --project-name cotispro /tmp/cotispro_platform
+          cp -a /tmp/cotispro_platform/android android
 
-      - name: Generate Android project
-        run: npx expo prebuild --platform android --no-install
+      - name: Install packages
+        run: flutter pub get
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-          cache: gradle
+      - name: Analyze
+        run: flutter analyze
 
-      - name: Build standalone release APK
-        working-directory: android
-        run: ./gradlew --no-daemon assembleRelease
+      - name: Build APK
+        run: flutter build apk --release
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CotisPro-Android-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 30
