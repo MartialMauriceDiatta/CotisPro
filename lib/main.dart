@@ -439,7 +439,7 @@ class _ContributionsPageState extends State<ContributionsPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<Member>(
-                value: selected,
+                initialValue: selected,
                 items: members
                     .map((member) => DropdownMenuItem(
                           value: member,
