@@ -6,10 +6,14 @@
     "orientation": "portrait",
     "scheme": "cotispro",
     "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
     "splash": { "resizeMode": "contain", "backgroundColor": "#102B3F" },
     "android": {
       "package": "com.cotispro.app",
-      "adaptiveIcon": { "backgroundColor": "#102B3F" },
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#102B3F"
+      },
       "edgeToEdgeEnabled": true,
       "permissions": []
     },

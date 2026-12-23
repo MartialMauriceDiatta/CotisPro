@@ -1,15 +1,12 @@
 import { useCallback, useState } from "react";
 import {
-  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from "react-native";
-import DateTimePicker, {
-  type DateTimePickerEvent,
-} from "@react-native-community/datetimepicker";
 import { useFocusEffect } from "expo-router";
 import {
   ReceiptText,
@@ -20,34 +17,32 @@ import {
 import { colors } from "@/core/theme/colors";
 import { currentMonth, formatFCFA, formatDate } from "@/core/utils/format";
 import {
+  getAllTimeCollected,
   getDashboardStats,
   getLatestContributions,
 } from "@/core/database/database";
 
 export default function DashboardScreen() {
+  const today = new Date();
   const [month, setMonth] = useState(currentMonth());
+  const [monthInput, setMonthInput] = useState(
+    String(today.getMonth() + 1).padStart(2, "0"),
+  );
+  const [yearInput, setYearInput] = useState(String(today.getFullYear()));
   const [stats, setStats] = useState(getDashboardStats(currentMonth()));
-  const [latest, setLatest] = useState(getLatestContributions());
+  const [allTimeTotal, setAllTimeTotal] = useState(getAllTimeCollected());
+  const [currentMonthTotal, setCurrentMonthTotal] = useState(
+    getDashboardStats(currentMonth()).total,
+  );
+  const [latest, setLatest] = useState(getLatestContributions(10));
   const [refreshing, setRefreshing] = useState(false);
-  const [monthDate, setMonthDate] = useState(new Date());
-  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
-
-  function changeMonth(event: DateTimePickerEvent, date?: Date) {
-    if (event.type === "dismissed") {
-      setMonthPickerOpen(false);
-      return;
-    }
-    if (date) {
-      setMonthDate(date);
-      setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
-    }
-    if (Platform.OS === "android") setMonthPickerOpen(false);
-  }
 
   const load = useCallback(() => {
     try {
       setStats(getDashboardStats(month));
-      setLatest(getLatestContributions());
+      setAllTimeTotal(getAllTimeCollected());
+      setCurrentMonthTotal(getDashboardStats(currentMonth()).total);
+      setLatest(getLatestContributions(10));
     } catch {}
   }, [month]);
 
@@ -76,8 +71,8 @@ export default function DashboardScreen() {
       icon: ReceiptText,
     },
     {
-      label: "Moyenne / contributeur",
-      value: formatFCFA(stats.averagePerContributor),
+      label: "Contribution du mois en cours",
+      value: formatFCFA(currentMonthTotal),
       icon: WalletCards,
     },
   ];
@@ -149,35 +144,68 @@ export default function DashboardScreen() {
               marginTop: 8,
             }}
           >
-            {formatFCFA(stats.total)}
+            {formatFCFA(allTimeTotal)}
           </Text>
           <Text style={{ color: "#7FE0C1", marginTop: 10 }}>
-            Versements enregistrés ce mois
+            Total de tous les mois
           </Text>
         </View>
-        <Pressable
-          onPress={() => setMonthPickerOpen(true)}
-          style={{
-            backgroundColor: "#FFF",
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: 8,
-            height: 44,
-            paddingHorizontal: 12,
-            marginBottom: 12,
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ color: colors.text }}>{month}</Text>
-        </Pressable>
-        {monthPickerOpen && (
-          <DateTimePicker
-            value={monthDate}
-            mode="date"
-            display={Platform.OS === "ios" ? "spinner" : "default"}
-            onChange={changeMonth}
+        <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+          <TextInput
+            value={monthInput}
+            onChangeText={setMonthInput}
+            keyboardType="number-pad"
+            maxLength={2}
+            placeholder="Mois"
+            style={{
+              flex: 1,
+              height: 44,
+              backgroundColor: "#FFF",
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 8,
+              paddingHorizontal: 12,
+              color: colors.text,
+            }}
           />
-        )}
+          <TextInput
+            value={yearInput}
+            onChangeText={setYearInput}
+            keyboardType="number-pad"
+            maxLength={4}
+            placeholder="Année"
+            style={{
+              flex: 1.4,
+              height: 44,
+              backgroundColor: "#FFF",
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 8,
+              paddingHorizontal: 12,
+              color: colors.text,
+            }}
+          />
+          <Pressable
+            onPress={() => {
+              const monthNumber = Number(monthInput);
+              const yearNumber = Number(yearInput);
+              if (monthNumber >= 1 && monthNumber <= 12 && yearNumber >= 2000) {
+                setMonth(
+                  `${yearNumber}-${String(monthNumber).padStart(2, "0")}`,
+                );
+              }
+            }}
+            style={{
+              height: 44,
+              borderRadius: 8,
+              backgroundColor: colors.primary,
+              paddingHorizontal: 14,
+              justifyContent: "center",
+            }}
+          >
+            <Text style={{ color: "#FFF", fontWeight: "800" }}>Voir</Text>
+          </Pressable>
+        </View>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {cards.map((card) => {
             const Icon = card.icon;
@@ -196,7 +224,7 @@ export default function DashboardScreen() {
                 <Text
                   style={{
                     color: colors.text,
-                    fontSize: card.label.includes("Moyenne") ? 19 : 22,
+                    fontSize: card.label.includes("Contribution") ? 17 : 22,
                     fontWeight: "800",
                     marginTop: 10,
                   }}

@@ -15,10 +15,12 @@ import { Plus, Search } from "lucide-react-native";
 import { colors } from "@/core/theme/colors";
 import {
   createMember,
+  getMemberContributions,
   getMembers,
   updateMember,
 } from "@/core/database/database";
-import type { Member } from "@/types";
+import { formatDate, formatFCFA } from "@/core/utils/format";
+import type { Contribution, Member } from "@/types";
 
 export default function MembersScreen() {
   const [members, setMembers] = useState<Member[]>([]);
@@ -29,6 +31,15 @@ export default function MembersScreen() {
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
+  const [detailMember, setDetailMember] = useState<Member | null>(null);
+  const [detailContributions, setDetailContributions] = useState<
+    Contribution[]
+  >([]);
+
+  function openDetails(member: Member) {
+    setDetailMember(member);
+    setDetailContributions(getMemberContributions(member.id));
+  }
 
   const load = useCallback(() => setMembers(getMembers()), []);
   useFocusEffect(
@@ -169,9 +180,8 @@ export default function MembersScreen() {
           </Text>
         ) : (
           filtered.map((member) => (
-            <Pressable
+            <View
               key={member.id}
-              onPress={() => reset(member)}
               style={{
                 backgroundColor: "#FFF",
                 borderRadius: 8,
@@ -181,51 +191,167 @@ export default function MembersScreen() {
                 alignItems: "center",
               }}
             >
-              <View
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 21,
-                  backgroundColor: "#E8F3EF",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginRight: 12,
-                }}
+              <Pressable
+                onPress={() => openDetails(member)}
+                style={{ flex: 1, flexDirection: "row", alignItems: "center" }}
               >
-                <Text style={{ color: colors.primary, fontWeight: "800" }}>
-                  {member.first_name[0]}
-                  {member.last_name[0]}
-                </Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: "800" }}>
-                  {member.first_name} {member.last_name}
-                </Text>
-                <Text
-                  style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}
-                >
-                  {member.status === "active" ? "Actif" : "Inactif"}
-                  {member.phone ? ` - ${member.phone}` : ""}
-                </Text>
-              </View>
-              <Pressable onPress={() => toggleStatus(member)}>
-                <Text
+                <View
                   style={{
-                    color:
-                      member.status === "active"
-                        ? colors.danger
-                        : colors.primary,
-                    fontWeight: "700",
-                    fontSize: 12,
+                    width: 42,
+                    height: 42,
+                    borderRadius: 21,
+                    backgroundColor: "#E8F3EF",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
                   }}
                 >
-                  {member.status === "active" ? "Désactiver" : "Réactiver"}
-                </Text>
+                  <Text style={{ color: colors.primary, fontWeight: "800" }}>
+                    {member.first_name[0]}
+                    {member.last_name[0]}
+                  </Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ color: colors.text, fontWeight: "800" }}>
+                    {member.first_name} {member.last_name}
+                  </Text>
+                  <Text
+                    style={{ color: colors.muted, fontSize: 12, marginTop: 3 }}
+                  >
+                    {member.status === "active" ? "Actif" : "Inactif"}
+                    {member.phone ? ` - ${member.phone}` : ""}
+                  </Text>
+                </View>
               </Pressable>
-            </Pressable>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 10,
+                  marginLeft: 8,
+                }}
+              >
+                <Pressable onPress={() => reset(member)}>
+                  <Text
+                    style={{
+                      color: colors.primary,
+                      fontWeight: "700",
+                      fontSize: 12,
+                    }}
+                  >
+                    Modifier
+                  </Text>
+                </Pressable>
+                <Pressable onPress={() => toggleStatus(member)}>
+                  <Text
+                    style={{
+                      color:
+                        member.status === "active"
+                          ? colors.danger
+                          : colors.primary,
+                      fontWeight: "700",
+                      fontSize: 12,
+                    }}
+                  >
+                    {member.status === "active" ? "Désactiver" : "Réactiver"}
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
           ))
         )}
       </ScrollView>
+      <Modal
+        visible={Boolean(detailMember)}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDetailMember(null)}
+      >
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "flex-end",
+            backgroundColor: "rgba(16,43,63,0.35)",
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: "#FFF",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              maxHeight: "82%",
+              padding: 20,
+            }}
+          >
+            <Text
+              style={{
+                color: colors.text,
+                fontSize: 20,
+                fontWeight: "800",
+                marginBottom: 4,
+              }}
+            >
+              {detailMember?.first_name} {detailMember?.last_name}
+            </Text>
+            <Text
+              style={{ color: colors.muted, fontSize: 12, marginBottom: 14 }}
+            >
+              Versements enregistrés
+            </Text>
+            <ScrollView>
+              {detailContributions.length === 0 ? (
+                <Text style={{ color: colors.muted, paddingVertical: 12 }}>
+                  Aucun versement enregistré.
+                </Text>
+              ) : (
+                detailContributions.map((item) => (
+                  <View
+                    key={item.id}
+                    style={{
+                      borderBottomWidth: 1,
+                      borderBottomColor: colors.border,
+                      paddingVertical: 12,
+                      flexDirection: "row",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <View>
+                      <Text style={{ color: colors.text, fontWeight: "700" }}>
+                        {formatDate(item.payment_date)}
+                      </Text>
+                      <Text
+                        style={{
+                          color: colors.muted,
+                          fontSize: 12,
+                          marginTop: 3,
+                        }}
+                      >
+                        {item.reference}
+                      </Text>
+                    </View>
+                    <Text style={{ color: colors.primary, fontWeight: "800" }}>
+                      {formatFCFA(item.amount)}
+                    </Text>
+                  </View>
+                ))
+              )}
+            </ScrollView>
+            <Pressable
+              onPress={() => setDetailMember(null)}
+              style={{
+                height: 44,
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 8,
+              }}
+            >
+              <Text style={{ color: colors.primary, fontWeight: "800" }}>
+                Fermer
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       <Modal
         visible={open}
         transparent
@@ -240,76 +366,105 @@ export default function MembersScreen() {
             backgroundColor: "rgba(16,43,63,0.35)",
           }}
         >
-          <View style={{
-            backgroundColor: "#FFF",
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            maxHeight: "88%",
-          }}>
+          <View
+            style={{
+              backgroundColor: "#FFF",
+              borderTopLeftRadius: 16,
+              borderTopRightRadius: 16,
+              maxHeight: "88%",
+            }}
+          >
             <ScrollView
               keyboardShouldPersistTaps="handled"
               contentContainerStyle={{ padding: 20, paddingBottom: 34 }}
             >
-            <Text
-              style={{
-                color: colors.text,
-                fontSize: 20,
-                fontWeight: "800",
-                marginBottom: 16,
-              }}
-            >
-              {editing ? "Modifier le membre" : "Ajouter un membre"}
-            </Text>
-            {[
-              { label: "Prénom", value: firstName, setter: setFirstName, keyboardType: "default" as const },
-              { label: "Nom", value: lastName, setter: setLastName, keyboardType: "default" as const },
-              { label: "Téléphone (facultatif)", value: phone, setter: setPhone, keyboardType: "phone-pad" as const },
-              { label: "Observation (facultatif)", value: note, setter: setNote, keyboardType: "default" as const },
-            ].map((field) => (
-              <View key={field.label} style={{ marginBottom: 10 }}>
-                <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 6 }}>
-                  {field.label}
-                </Text>
-                <TextInput
-                  value={field.value}
-                  onChangeText={field.setter}
-                  keyboardType={field.keyboardType}
-                  placeholder={`Saisir ${field.label.toLowerCase()}`}
-                  style={{
-                    height: 52,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    borderRadius: 8,
-                    paddingHorizontal: 12,
-                    color: colors.text,
-                  }}
-                />
-              </View>
-            ))}
-            <Pressable
-              onPress={submit}
-              style={{
-                height: 52,
-                borderRadius: 8,
-                backgroundColor: colors.primary,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ color: "#FFF", fontWeight: "800" }}>
-                {editing ? "Enregistrer" : "Ajouter"}
+              <Text
+                style={{
+                  color: colors.text,
+                  fontSize: 20,
+                  fontWeight: "800",
+                  marginBottom: 16,
+                }}
+              >
+                {editing ? "Modifier le membre" : "Ajouter un membre"}
               </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => setOpen(false)}
-              style={{
-                height: 44,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ color: colors.muted }}>Annuler</Text>
-            </Pressable>
+              {[
+                {
+                  label: "Prénom",
+                  value: firstName,
+                  setter: setFirstName,
+                  keyboardType: "default" as const,
+                },
+                {
+                  label: "Nom",
+                  value: lastName,
+                  setter: setLastName,
+                  keyboardType: "default" as const,
+                },
+                {
+                  label: "Téléphone (facultatif)",
+                  value: phone,
+                  setter: setPhone,
+                  keyboardType: "phone-pad" as const,
+                },
+                {
+                  label: "Observation (facultatif)",
+                  value: note,
+                  setter: setNote,
+                  keyboardType: "default" as const,
+                },
+              ].map((field) => (
+                <View key={field.label} style={{ marginBottom: 10 }}>
+                  <Text
+                    style={{
+                      color: colors.muted,
+                      fontSize: 12,
+                      fontWeight: "700",
+                      marginBottom: 6,
+                    }}
+                  >
+                    {field.label}
+                  </Text>
+                  <TextInput
+                    value={field.value}
+                    onChangeText={field.setter}
+                    keyboardType={field.keyboardType}
+                    placeholder={`Saisir ${field.label.toLowerCase()}`}
+                    style={{
+                      height: 52,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                      borderRadius: 8,
+                      paddingHorizontal: 12,
+                      color: colors.text,
+                    }}
+                  />
+                </View>
+              ))}
+              <Pressable
+                onPress={submit}
+                style={{
+                  height: 52,
+                  borderRadius: 8,
+                  backgroundColor: colors.primary,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ color: "#FFF", fontWeight: "800" }}>
+                  {editing ? "Enregistrer" : "Ajouter"}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setOpen(false)}
+                style={{
+                  height: 44,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={{ color: colors.muted }}>Annuler</Text>
+              </Pressable>
             </ScrollView>
           </View>
         </KeyboardAvoidingView>

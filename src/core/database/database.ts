@@ -193,6 +193,14 @@ export function cancelContribution(id: number, reason: string) {
   });
 }
 
+export function getAllTimeCollected() {
+  return (
+    db.getFirstSync<{ total: number }>(
+      "SELECT COALESCE(SUM(amount),0) AS total FROM CONTRIBUTIONS WHERE status='valid'",
+    )?.total ?? 0
+  );
+}
+
 export function getDashboardStats(month: string): DashboardStats {
   const { start, end } = monthBounds(month);
   const total =
@@ -226,7 +234,7 @@ export function getDashboardStats(month: string): DashboardStats {
   };
 }
 
-export function getLatestContributions(limit = 5): Contribution[] {
+export function getLatestContributions(limit = 10): Contribution[] {
   return db.getAllSync<Contribution>(
     `SELECT c.*, m.first_name || ' ' || m.last_name AS member_name
     FROM CONTRIBUTIONS c JOIN MEMBERS m ON m.id=c.member_id
