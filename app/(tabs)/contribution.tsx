@@ -1,13 +1,18 @@
 import { useCallback, useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import DateTimePicker, {
+  type DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import { useFocusEffect } from "expo-router";
 import { ChevronDown } from "lucide-react-native";
 import { colors } from "@/core/theme/colors";
@@ -18,9 +23,29 @@ export default function ContributionScreen() {
   const [members, setMembers] = useState<Member[]>([]);
   const [member, setMember] = useState<Member | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [memberSearch, setMemberSearch] = useState("");
   const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const today = new Date();
+  const [date, setDate] = useState(
+    `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`,
+  );
+  const [dateValue, setDateValue] = useState(today);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [note, setNote] = useState("");
+
+  function changeDate(event: DateTimePickerEvent, selected?: Date) {
+    if (event.type === "dismissed") {
+      setDatePickerOpen(false);
+      return;
+    }
+    if (selected) {
+      setDateValue(selected);
+      setDate(
+        `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, "0")}-${String(selected.getDate()).padStart(2, "0")}`,
+      );
+    }
+    if (Platform.OS === "android") setDatePickerOpen(false);
+  }
 
   const load = useCallback(
     () => setMembers(getMembers().filter((item) => item.status === "active")),
@@ -42,7 +67,7 @@ export default function ContributionScreen() {
       );
     Alert.alert(
       "Confirmer le versement",
-      `${member.first_name} ${member.last_name}\n${parsed.toLocaleString("fr-FR")} FCFA`,
+      `Membre : ${member.first_name} ${member.last_name}\nMontant : ${parsed.toLocaleString("fr-FR")} FCFA\nDate : ${date}${note.trim() ? `\nObservation : ${note.trim()}` : ""}`,
       [
         { text: "Modifier", style: "cancel" },
         {
@@ -54,7 +79,7 @@ export default function ContributionScreen() {
               setNote("");
               Alert.alert(
                 "Versement enregistré",
-                `Référence : ${result.reference}`,
+                `Membre : ${member.first_name} ${member.last_name}\nMontant : ${parsed.toLocaleString("fr-FR")} FCFA\nDate : ${date}\nRéférence : ${result.reference}`,
               );
             } catch (error) {
               Alert.alert(
@@ -71,14 +96,20 @@ export default function ContributionScreen() {
   }
 
   return (
-    <ScrollView
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
       style={{ flex: 1, backgroundColor: colors.background }}
-      contentContainerStyle={{
-        paddingHorizontal: 16,
-        paddingTop: 54,
-        paddingBottom: 30,
-      }}
     >
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        style={{ flex: 1 }}
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: 54,
+          paddingBottom: 30,
+        }}
+      >
       <Text
         style={{
           color: colors.text,
@@ -156,10 +187,8 @@ export default function ContributionScreen() {
         >
           DATE DU VERSEMENT
         </Text>
-        <TextInput
-          value={date}
-          onChangeText={setDate}
-          placeholder="AAAA-MM-JJ"
+        <Pressable
+          onPress={() => setDatePickerOpen(true)}
           style={{
             height: 52,
             borderWidth: 1,
@@ -167,9 +196,30 @@ export default function ContributionScreen() {
             borderRadius: 8,
             paddingHorizontal: 12,
             marginBottom: 16,
-            color: colors.text,
+            justifyContent: "center",
           }}
-        />
+        >
+          <Text style={{ color: colors.text }}>{date}</Text>
+        </Pressable>
+        {datePickerOpen && (
+          <>
+            <DateTimePicker
+              value={dateValue}
+              mode="date"
+              display={Platform.OS === "ios" ? "spinner" : "default"}
+              onChange={changeDate}
+              maximumDate={new Date()}
+            />
+            {Platform.OS === "ios" && (
+              <Pressable
+                onPress={() => setDatePickerOpen(false)}
+                style={{ alignSelf: "flex-end", marginBottom: 16, padding: 8 }}
+              >
+                <Text style={{ color: colors.primary, fontWeight: "700" }}>OK</Text>
+              </Pressable>
+            )}
+          </>
+        )}
         <Text
           style={{
             color: colors.muted,
@@ -234,16 +284,37 @@ export default function ContributionScreen() {
               padding: 10,
             }}
           >
+            <TextInput
+              value={memberSearch}
+              onChangeText={setMemberSearch}
+              placeholder="Rechercher un membre"
+              style={{
+                height: 46,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                marginBottom: 8,
+                color: colors.text,
+              }}
+            />
             {members.length === 0 ? (
               <Text style={{ padding: 16, color: colors.muted }}>
                 Aucun membre actif.
               </Text>
             ) : (
-              members.map((item) => (
+              members
+                .filter((item) =>
+                  `${item.first_name} ${item.last_name}`
+                    .toLowerCase()
+                    .includes(memberSearch.toLowerCase()),
+                )
+                .map((item) => (
                 <Pressable
                   key={item.id}
                   onPress={() => {
                     setMember(item);
+                    setMemberSearch("");
                     setPickerOpen(false);
                   }}
                   style={{
@@ -258,9 +329,19 @@ export default function ContributionScreen() {
                 </Pressable>
               ))
             )}
+            {members.some((item) =>
+              `${item.first_name} ${item.last_name}`
+                .toLowerCase()
+                .includes(memberSearch.toLowerCase()),
+            ) === false && members.length > 0 ? (
+              <Text style={{ padding: 16, color: colors.muted }}>
+                Aucun membre trouvé.
+              </Text>
+            ) : null}
           </View>
         </Pressable>
       </Modal>
-    </ScrollView>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

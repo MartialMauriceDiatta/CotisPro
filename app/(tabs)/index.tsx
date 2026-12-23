@@ -1,11 +1,15 @@
 import { useCallback, useState } from "react";
 import {
+  Platform,
+  Pressable,
   RefreshControl,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
+import DateTimePicker, {
+  type DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import { useFocusEffect } from "expo-router";
 import {
   ReceiptText,
@@ -25,6 +29,20 @@ export default function DashboardScreen() {
   const [stats, setStats] = useState(getDashboardStats(currentMonth()));
   const [latest, setLatest] = useState(getLatestContributions());
   const [refreshing, setRefreshing] = useState(false);
+  const [monthDate, setMonthDate] = useState(new Date());
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+
+  function changeMonth(event: DateTimePickerEvent, date?: Date) {
+    if (event.type === "dismissed") {
+      setMonthPickerOpen(false);
+      return;
+    }
+    if (date) {
+      setMonthDate(date);
+      setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
+    }
+    if (Platform.OS === "android") setMonthPickerOpen(false);
+  }
 
   const load = useCallback(() => {
     try {
@@ -137,11 +155,8 @@ export default function DashboardScreen() {
             Versements enregistrés ce mois
           </Text>
         </View>
-        <TextInput
-          value={month}
-          onChangeText={setMonth}
-          onSubmitEditing={load}
-          placeholder="AAAA-MM"
+        <Pressable
+          onPress={() => setMonthPickerOpen(true)}
           style={{
             backgroundColor: "#FFF",
             borderWidth: 1,
@@ -150,8 +165,19 @@ export default function DashboardScreen() {
             height: 44,
             paddingHorizontal: 12,
             marginBottom: 12,
+            justifyContent: "center",
           }}
-        />
+        >
+          <Text style={{ color: colors.text }}>{month}</Text>
+        </Pressable>
+        {monthPickerOpen && (
+          <DateTimePicker
+            value={monthDate}
+            mode="date"
+            display={Platform.OS === "ios" ? "spinner" : "default"}
+            onChange={changeMonth}
+          />
+        )}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {cards.map((card) => {
             const Icon = card.icon;

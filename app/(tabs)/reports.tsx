@@ -1,12 +1,15 @@
 import { useState } from "react";
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
   Text,
-  TextInput,
   View,
 } from "react-native";
+import DateTimePicker, {
+  type DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import { Download, Printer, Share2 } from "lucide-react-native";
 import { colors } from "@/core/theme/colors";
 import {
@@ -23,6 +26,52 @@ export default function ReportsScreen() {
   const [end, setEnd] = useState(new Date().toISOString().slice(0, 10));
   const [uri, setUri] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [startPickerOpen, setStartPickerOpen] = useState(false);
+  const [endPickerOpen, setEndPickerOpen] = useState(false);
+  const [monthDate, setMonthDate] = useState(new Date());
+  const [startDate, setStartDate] = useState(new Date());
+  const [endDate, setEndDate] = useState(new Date());
+
+  function dateString(date: Date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  }
+
+  function changeMonth(event: DateTimePickerEvent, date?: Date) {
+    if (event.type === "dismissed") {
+      setMonthPickerOpen(false);
+      return;
+    }
+    if (date) {
+      setMonthDate(date);
+      setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
+    }
+    if (Platform.OS === "android") setMonthPickerOpen(false);
+  }
+
+  function changeStart(event: DateTimePickerEvent, date?: Date) {
+    if (event.type === "dismissed") {
+      setStartPickerOpen(false);
+      return;
+    }
+    if (date) {
+      setStartDate(date);
+      setStart(dateString(date));
+    }
+    if (Platform.OS === "android") setStartPickerOpen(false);
+  }
+
+  function changeEnd(event: DateTimePickerEvent, date?: Date) {
+    if (event.type === "dismissed") {
+      setEndPickerOpen(false);
+      return;
+    }
+    if (date) {
+      setEndDate(date);
+      setEnd(dateString(date));
+    }
+    if (Platform.OS === "android") setEndPickerOpen(false);
+  }
 
   async function generate() {
     try {
@@ -118,47 +167,44 @@ export default function ReportsScreen() {
           </Pressable>
         </View>
         {mode === "month" ? (
-          <TextInput
-            value={month}
-            onChangeText={setMonth}
-            placeholder="AAAA-MM"
-            style={{
-              height: 52,
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: 8,
-              paddingHorizontal: 12,
-              marginBottom: 12,
-            }}
-          />
+          <>
+            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 8 }}>
+              MOIS
+            </Text>
+            <Pressable
+              onPress={() => setMonthPickerOpen(true)}
+              style={{
+                height: 52,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                marginBottom: 12,
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ color: colors.text }}>{month}</Text>
+            </Pressable>
+            {monthPickerOpen && (
+              <DateTimePicker value={monthDate} mode="date" display={Platform.OS === "ios" ? "spinner" : "default"} onChange={changeMonth} />
+            )}
+          </>
         ) : (
           <>
-            <TextInput
-              value={start}
-              onChangeText={setStart}
-              placeholder="Date début AAAA-MM-JJ"
-              style={{
-                height: 52,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 8,
-                paddingHorizontal: 12,
-                marginBottom: 12,
-              }}
-            />
-            <TextInput
-              value={end}
-              onChangeText={setEnd}
-              placeholder="Date fin AAAA-MM-JJ"
-              style={{
-                height: 52,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 8,
-                paddingHorizontal: 12,
-                marginBottom: 12,
-              }}
-            />
+            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 8 }}>DATE DÉBUT</Text>
+            <Pressable onPress={() => setStartPickerOpen(true)} style={{ height: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, marginBottom: 12, justifyContent: "center" }}>
+              <Text style={{ color: colors.text }}>{start}</Text>
+            </Pressable>
+            {startPickerOpen && (
+              <DateTimePicker value={startDate} mode="date" display={Platform.OS === "ios" ? "spinner" : "default"} onChange={changeStart} />
+            )}
+            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 8 }}>DATE FIN</Text>
+            <Pressable onPress={() => setEndPickerOpen(true)} style={{ height: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, marginBottom: 12, justifyContent: "center" }}>
+              <Text style={{ color: colors.text }}>{end}</Text>
+            </Pressable>
+            {endPickerOpen && (
+              <DateTimePicker value={endDate} mode="date" display={Platform.OS === "ios" ? "spinner" : "default"} onChange={changeEnd} />
+            )}
           </>
         )}
         <Pressable

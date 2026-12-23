@@ -5,18 +5,23 @@ import {
   PlusCircle,
   History,
   FileText,
-  Settings,
 } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/core/theme/colors";
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { height: 68, paddingTop: 6, paddingBottom: 8 },
+        tabBarStyle: {
+          height: 62 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: Math.max(insets.bottom, 8),
+        },
       }}
     >
       <Tabs.Screen
@@ -59,15 +64,6 @@ export default function TabsLayout() {
           title: "Rapports",
           tabBarIcon: ({ color, size }) => (
             <FileText color={color} size={size} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: "Réglages",
-          tabBarIcon: ({ color, size }) => (
-            <Settings color={color} size={size} />
           ),
         }}
       />

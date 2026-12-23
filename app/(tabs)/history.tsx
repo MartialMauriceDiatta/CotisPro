@@ -2,12 +2,16 @@ import { useCallback, useState } from "react";
 import {
   Alert,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   Text,
   TextInput,
   View,
 } from "react-native";
+import DateTimePicker, {
+  type DateTimePickerEvent,
+} from "@react-native-community/datetimepicker";
 import { useFocusEffect } from "expo-router";
 import { colors } from "@/core/theme/colors";
 import {
@@ -23,6 +27,22 @@ export default function HistoryScreen() {
   const [items, setItems] = useState<Contribution[]>([]);
   const [selected, setSelected] = useState<Contribution | null>(null);
   const [reason, setReason] = useState("");
+  const [dateValue, setDateValue] = useState(new Date());
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+
+  function changeDate(event: DateTimePickerEvent, selectedDate?: Date) {
+    if (event.type === "dismissed") {
+      setDatePickerOpen(false);
+      return;
+    }
+    if (selectedDate) {
+      setDateValue(selectedDate);
+      setMonth(
+        `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, "0")}`,
+      );
+    }
+    if (Platform.OS === "android") setDatePickerOpen(false);
+  }
 
   const load = useCallback(() => {
     try {
@@ -80,34 +100,63 @@ export default function HistoryScreen() {
       >
         Historique
       </Text>
-      <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
-        <TextInput
-          value={month}
-          onChangeText={setMonth}
-          placeholder="AAAA-MM"
+      <View style={{ marginBottom: 12 }}>
+        <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 8 }}>
+          FILTRER PAR MOIS
+        </Text>
+        <Pressable
+          onPress={() => setDatePickerOpen(true)}
           style={{
-            flex: 1,
             height: 46,
             backgroundColor: "#FFF",
             borderRadius: 8,
             borderWidth: 1,
             borderColor: colors.border,
             paddingHorizontal: 12,
+            justifyContent: "center",
           }}
-        />
+        >
+          <Text style={{ color: colors.text }}>{month || "Choisir dans le calendrier"}</Text>
+        </Pressable>
+        {datePickerOpen && (
+          <DateTimePicker
+            value={dateValue}
+            mode="date"
+            display={Platform.OS === "ios" ? "spinner" : "default"}
+            onChange={changeDate}
+          />
+        )}
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+          <Pressable
+            onPress={() => {
+              setMonth("");
+              setItems(getContributions());
+            }}
+            style={{
+              height: 40,
+              borderRadius: 8,
+              backgroundColor: colors.navy,
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 14,
+            }}
+          >
+            <Text style={{ color: "#FFF", fontWeight: "800" }}>Tous</Text>
+          </Pressable>
         <Pressable
           onPress={load}
           style={{
-            height: 46,
-            width: 90,
+            height: 40,
             borderRadius: 8,
-            backgroundColor: colors.navy,
+            backgroundColor: colors.primary,
             alignItems: "center",
             justifyContent: "center",
+            paddingHorizontal: 14,
           }}
         >
           <Text style={{ color: "#FFF", fontWeight: "800" }}>Filtrer</Text>
         </Pressable>
+        </View>
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
         {items.length === 0 ? (

@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
 import {
   Alert,
+  KeyboardAvoidingView,
   Modal,
   Pressable,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -66,7 +68,12 @@ export default function MembersScreen() {
         });
       setOpen(false);
       load();
-      Alert.alert("Succès", editing ? "Membre modifié." : "Membre ajouté.");
+      Alert.alert(
+        editing ? "Modification enregistrée" : "Membre ajouté",
+        `${firstName.trim()} ${lastName.trim()} a été ${
+          editing ? "modifié avec succès." : "ajouté avec succès."
+        }`,
+      );
     } catch (error) {
       Alert.alert(
         "Erreur",
@@ -225,22 +232,24 @@ export default function MembersScreen() {
         animationType="slide"
         onRequestClose={() => setOpen(false)}
       >
-        <View
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={{
             flex: 1,
             justifyContent: "flex-end",
             backgroundColor: "rgba(16,43,63,0.35)",
           }}
         >
-          <View
-            style={{
-              backgroundColor: "#FFF",
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              padding: 20,
-              paddingBottom: 34,
-            }}
-          >
+          <View style={{
+            backgroundColor: "#FFF",
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            maxHeight: "88%",
+          }}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ padding: 20, paddingBottom: 34 }}
+            >
             <Text
               style={{
                 color: colors.text,
@@ -252,26 +261,30 @@ export default function MembersScreen() {
               {editing ? "Modifier le membre" : "Ajouter un membre"}
             </Text>
             {[
-              ["Prénom", firstName, setFirstName],
-              ["Nom", lastName, setLastName],
-              ["Téléphone (facultatif)", phone, setPhone],
-              ["Observation (facultatif)", note, setNote],
-            ].map(([label, value, setter]) => (
-              <TextInput
-                key={String(label)}
-                value={String(value)}
-                onChangeText={setter as (text: string) => void}
-                placeholder={String(label)}
-                style={{
-                  height: 52,
-                  borderWidth: 1,
-                  borderColor: colors.border,
-                  borderRadius: 8,
-                  paddingHorizontal: 12,
-                  marginBottom: 10,
-                  color: colors.text,
-                }}
-              />
+              { label: "Prénom", value: firstName, setter: setFirstName, keyboardType: "default" as const },
+              { label: "Nom", value: lastName, setter: setLastName, keyboardType: "default" as const },
+              { label: "Téléphone (facultatif)", value: phone, setter: setPhone, keyboardType: "phone-pad" as const },
+              { label: "Observation (facultatif)", value: note, setter: setNote, keyboardType: "default" as const },
+            ].map((field) => (
+              <View key={field.label} style={{ marginBottom: 10 }}>
+                <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 6 }}>
+                  {field.label}
+                </Text>
+                <TextInput
+                  value={field.value}
+                  onChangeText={field.setter}
+                  keyboardType={field.keyboardType}
+                  placeholder={`Saisir ${field.label.toLowerCase()}`}
+                  style={{
+                    height: 52,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    borderRadius: 8,
+                    paddingHorizontal: 12,
+                    color: colors.text,
+                  }}
+                />
+              </View>
             ))}
             <Pressable
               onPress={submit}
@@ -297,8 +310,9 @@ export default function MembersScreen() {
             >
               <Text style={{ color: colors.muted }}>Annuler</Text>
             </Pressable>
+            </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
