@@ -1,9 +1,13 @@
-name: CotisPro Android APK
+﻿name: CotisPro Android APK
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -12,29 +16,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-node@v4
         with:
-          flutter-version: "3.35.0"
-          cache: true
+          node-version: 22
+          cache: npm
 
-      - name: Generate Android platform files without replacing Dart sources
-        run: |
-          flutter create --platforms=android --org com.cotispro --project-name cotispro /tmp/cotispro_platform
-          cp -a /tmp/cotispro_platform/android android
+      - run: npm ci --legacy-peer-deps
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --runInBand
 
-      - name: Install packages
-        run: flutter pub get
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
 
-      - name: Analyze
-        run: flutter analyze
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
 
-      - name: Build APK
-        run: flutter build apk --release
+      - name: Build React Native APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CotisPro-Android-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30
