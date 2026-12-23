@@ -5,7 +5,6 @@ export const db = SQLite.openDatabaseSync("cotispro.db");
 
 export function initializeDatabase() {
   db.execSync(`
-    DROP TABLE IF EXISTS MANAGER;
     PRAGMA foreign_keys = ON;
     PRAGMA journal_mode = WAL;
 

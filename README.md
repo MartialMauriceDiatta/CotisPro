@@ -27,7 +27,7 @@ Pour Android : `npm run android` avec un émulateur ou un appareil connecté.
 app/                 Routes Expo Router
 src/core/database/   Schéma SQLite, migrations et règles financières
 src/core/theme/      Identité visuelle
-src/features/        Authentification, rapports et services métier
+src/features/        Rapports et services métier
 src/types/           Types TypeScript
 tests/               Tests Jest
 ```
@@ -38,7 +38,7 @@ Cette version ne contient aucune authentification. Toute personne ayant accès �
 
 ## SQLite
 
-Le fichier local `cotispro.db` contient les tables `MANAGER`, `MEMBERS`, `CONTRIBUTIONS` et `AUDIT_LOGS`. Les montants sont des entiers FCFA. Les versements annulés restent en base avec statut `cancelled` et sont exclus des statistiques.
+Le fichier local `cotispro.db` contient les tables `MEMBERS`, `CONTRIBUTIONS` et `AUDIT_LOGS`. Les montants sont des entiers FCFA. Les versements annulés restent en base avec statut `cancelled` et sont exclus des statistiques.
 
 ## Build Android APK
 
