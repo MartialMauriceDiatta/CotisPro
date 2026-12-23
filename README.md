@@ -42,7 +42,7 @@ Le fichier local `cotispro.db` contient les tables `MEMBERS`, `CONTRIBUTIONS` et
 
 ## Build Android APK
 
-Le workflow GitHub Actions génère le projet Android avec Expo Prebuild, compile un APK debug avec Gradle et publie le fichier `app-debug.apk` comme artefact. Aucun compte Expo, secret ou service EAS n'est nécessaire.
+Le workflow GitHub Actions génère le projet Android avec Expo Prebuild, compile un APK release autonome avec Gradle et publie le fichier `app-release.apk` comme artefact. Aucun compte Expo, secret ou service EAS n'est nécessaire.
 
 Pour lancer le build, pousser sur `main` ou démarrer manuellement `CotisPro Android APK` depuis l'onglet Actions. Une fois terminé, télécharger `CotisPro-Android-APK` dans les artefacts de l'exécution.
 
