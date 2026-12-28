@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/core/theme/colors";
 import {
   cancelContribution,
@@ -19,6 +20,7 @@ import { formatDate, formatFCFA } from "@/core/utils/format";
 import type { Contribution } from "@/types";
 
 export default function HistoryScreen() {
+  const insets = useSafeAreaInsets();
   const [month, setMonth] = useState("");
   const [monthInput, setMonthInput] = useState("");
   const [yearInput, setYearInput] = useState("");
@@ -68,21 +70,33 @@ export default function HistoryScreen() {
       style={{
         flex: 1,
         backgroundColor: colors.background,
-        paddingTop: 54,
+        paddingTop: insets.top + 16,
         paddingHorizontal: 16,
       }}
     >
       <Text
         style={{
           color: colors.text,
-          fontSize: 22,
+          fontSize: 24,
           fontWeight: "800",
-          marginBottom: 14,
+          marginBottom: 4,
         }}
       >
         Historique
       </Text>
-      <View style={{ marginBottom: 12 }}>
+      <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 16 }}>
+        Consulter et filtrer les versements
+      </Text>
+      <View
+        style={{
+          backgroundColor: "#FFF",
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: colors.border,
+          padding: 12,
+          marginBottom: 14,
+        }}
+      >
         <Text
           style={{
             color: colors.muted,

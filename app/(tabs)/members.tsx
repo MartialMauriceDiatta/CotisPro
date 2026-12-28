@@ -120,7 +120,7 @@ export default function MembersScreen() {
       style={{
         flex: 1,
         backgroundColor: colors.background,
-        paddingTop: 54,
+        paddingTop: insets.top + 16,
         paddingHorizontal: 16,
       }}
     >
@@ -132,9 +132,14 @@ export default function MembersScreen() {
           marginBottom: 14,
         }}
       >
-        <Text style={{ color: colors.text, fontSize: 22, fontWeight: "800" }}>
-          Membres
-        </Text>
+        <View>
+          <Text style={{ color: colors.text, fontSize: 24, letterSpacing: 0, fontWeight: "800" }}>
+            Membres
+          </Text>
+          <Text style={{ color: colors.muted, fontSize: 13, marginTop: 3 }}>
+            Annuaire et suivi des cotisations
+          </Text>
+        </View>
         <Pressable
           onPress={() => reset()}
           style={{
@@ -151,13 +156,15 @@ export default function MembersScreen() {
       </View>
       <View
         style={{
-          height: 48,
-          borderRadius: 8,
+          height: 52,
+          borderRadius: 10,
           backgroundColor: "#FFF",
+          borderWidth: 1,
+          borderColor: colors.border,
           flexDirection: "row",
           alignItems: "center",
-          paddingHorizontal: 12,
-          marginBottom: 12,
+          paddingHorizontal: 14,
+          marginBottom: 14,
         }}
       >
         <Search size={18} color={colors.muted} />
@@ -186,9 +193,11 @@ export default function MembersScreen() {
               key={member.id}
               style={{
                 backgroundColor: "#FFF",
-                borderRadius: 8,
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: colors.border,
                 padding: 14,
-                marginBottom: 8,
+                marginBottom: 10,
                 flexDirection: "row",
                 alignItems: "center",
               }}
@@ -202,7 +211,7 @@ export default function MembersScreen() {
                     width: 42,
                     height: 42,
                     borderRadius: 21,
-                    backgroundColor: "#E8F3EF",
+                    backgroundColor: colors.primarySoft,
                     alignItems: "center",
                     justifyContent: "center",
                     marginRight: 12,

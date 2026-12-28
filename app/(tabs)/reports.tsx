@@ -10,6 +10,7 @@ import {
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Download, Printer, Share2 } from "lucide-react-native";
 import { colors } from "@/core/theme/colors";
 import {
@@ -20,6 +21,7 @@ import {
 import { monthBounds, validateDate } from "@/core/database/database";
 
 export default function ReportsScreen() {
+  const insets = useSafeAreaInsets();
   const [mode, setMode] = useState<"month" | "period">("month");
   const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
   const [start, setStart] = useState(new Date().toISOString().slice(0, 10));
@@ -44,7 +46,9 @@ export default function ReportsScreen() {
     }
     if (date) {
       setMonthDate(date);
-      setMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`);
+      setMonth(
+        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`,
+      );
     }
     if (Platform.OS === "android") setMonthPickerOpen(false);
   }
@@ -100,27 +104,38 @@ export default function ReportsScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={{
-        paddingTop: 54,
+        paddingTop: insets.top + 16,
         paddingHorizontal: 16,
-        paddingBottom: 30,
+        paddingBottom: Math.max(insets.bottom + 16, 30),
       }}
     >
       <Text
         style={{
           color: colors.text,
-          fontSize: 22,
+          fontSize: 24,
           fontWeight: "800",
-          marginBottom: 16,
+          marginBottom: 4,
         }}
       >
         Rapports PDF
       </Text>
-      <View style={{ backgroundColor: "#FFF", borderRadius: 12, padding: 14 }}>
+      <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 16 }}>
+        Préparer une synthèse exportable
+      </Text>
+      <View
+        style={{
+          backgroundColor: "#FFF",
+          borderRadius: 12,
+          borderWidth: 1,
+          borderColor: colors.border,
+          padding: 14,
+        }}
+      >
         <View
           style={{
             flexDirection: "row",
             backgroundColor: colors.background,
-            borderRadius: 8,
+            borderRadius: 10,
             padding: 4,
             marginBottom: 16,
           }}
@@ -168,7 +183,14 @@ export default function ReportsScreen() {
         </View>
         {mode === "month" ? (
           <>
-            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 8 }}>
+            <Text
+              style={{
+                color: colors.muted,
+                fontSize: 12,
+                fontWeight: "700",
+                marginBottom: 8,
+              }}
+            >
               MOIS
             </Text>
             <Pressable
@@ -186,24 +208,79 @@ export default function ReportsScreen() {
               <Text style={{ color: colors.text }}>{month}</Text>
             </Pressable>
             {monthPickerOpen && (
-              <DateTimePicker value={monthDate} mode="date" display={Platform.OS === "ios" ? "spinner" : "default"} onChange={changeMonth} />
+              <DateTimePicker
+                value={monthDate}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={changeMonth}
+              />
             )}
           </>
         ) : (
           <>
-            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 8 }}>DATE DÉBUT</Text>
-            <Pressable onPress={() => setStartPickerOpen(true)} style={{ height: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, marginBottom: 12, justifyContent: "center" }}>
+            <Text
+              style={{
+                color: colors.muted,
+                fontSize: 12,
+                fontWeight: "700",
+                marginBottom: 8,
+              }}
+            >
+              DATE DÉBUT
+            </Text>
+            <Pressable
+              onPress={() => setStartPickerOpen(true)}
+              style={{
+                height: 52,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                marginBottom: 12,
+                justifyContent: "center",
+              }}
+            >
               <Text style={{ color: colors.text }}>{start}</Text>
             </Pressable>
             {startPickerOpen && (
-              <DateTimePicker value={startDate} mode="date" display={Platform.OS === "ios" ? "spinner" : "default"} onChange={changeStart} />
+              <DateTimePicker
+                value={startDate}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={changeStart}
+              />
             )}
-            <Text style={{ color: colors.muted, fontSize: 12, fontWeight: "700", marginBottom: 8 }}>DATE FIN</Text>
-            <Pressable onPress={() => setEndPickerOpen(true)} style={{ height: 52, borderWidth: 1, borderColor: colors.border, borderRadius: 8, paddingHorizontal: 12, marginBottom: 12, justifyContent: "center" }}>
+            <Text
+              style={{
+                color: colors.muted,
+                fontSize: 12,
+                fontWeight: "700",
+                marginBottom: 8,
+              }}
+            >
+              DATE FIN
+            </Text>
+            <Pressable
+              onPress={() => setEndPickerOpen(true)}
+              style={{
+                height: 52,
+                borderWidth: 1,
+                borderColor: colors.border,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                marginBottom: 12,
+                justifyContent: "center",
+              }}
+            >
               <Text style={{ color: colors.text }}>{end}</Text>
             </Pressable>
             {endPickerOpen && (
-              <DateTimePicker value={endDate} mode="date" display={Platform.OS === "ios" ? "spinner" : "default"} onChange={changeEnd} />
+              <DateTimePicker
+                value={endDate}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={changeEnd}
+              />
             )}
           </>
         )}

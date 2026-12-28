@@ -75,91 +75,139 @@ export default function DashboardScreen() {
         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
       }
     >
+      <View style={{ backgroundColor: colors.navy, height: insets.top + 6 }} />
       <View
         style={{
-          backgroundColor: colors.navy,
-          height: insets.top + 12,
+          backgroundColor: "#FFFFFF",
+          paddingHorizontal: 20,
+          paddingTop: 18,
+          paddingBottom: 16,
         }}
-      />
-      <View style={{ paddingHorizontal: 16, paddingTop: 18 }}>
-        <Text style={{ color: colors.text, fontSize: 22, fontWeight: "800" }}>
+      >
+        <Text
+          style={{
+            color: colors.text,
+            fontSize: 24,
+            letterSpacing: 0,
+            fontWeight: "800",
+          }}
+        >
           Bienvenue sur CotisPro
-        </Text>
-        <Text
-          style={{
-            color: colors.primary,
-            marginTop: 5,
-            fontSize: 13,
-            fontWeight: "700",
-            marginBottom: 14,
-          }}
-        >
-          Gestion des cotisations
-        </Text>
-        <Text
-          style={{
-            color: colors.muted,
-            fontSize: 12,
-            fontWeight: "700",
-            marginBottom: 10,
-          }}
-        >
-          MOIS EN COURS - {month}
         </Text>
         <View
           style={{
-            backgroundColor: colors.navy,
-            borderRadius: 16,
-            padding: 16,
-            marginBottom: 16,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginTop: 6,
           }}
         >
-          <Text style={{ color: "#C7D7E4", fontSize: 12, fontWeight: "700" }}>
+          <Text
+            style={{ color: colors.muted, fontSize: 13, fontWeight: "600" }}
+          >
+            Gestion des cotisations
+          </Text>
+          <View
+            style={{
+              backgroundColor: "#EDF7F4",
+              borderRadius: 6,
+              paddingHorizontal: 9,
+              paddingVertical: 5,
+            }}
+          >
+            <Text
+              style={{ color: colors.primary, fontSize: 11, fontWeight: "800" }}
+            >
+              {month}
+            </Text>
+          </View>
+        </View>
+      </View>
+      <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
+        <View
+          style={{
+            backgroundColor: colors.navy,
+            borderRadius: 12,
+            padding: 18,
+            marginBottom: 14,
+            borderLeftWidth: 4,
+            borderLeftColor: "#39B58A",
+          }}
+        >
+          <Text style={{ color: "#AFC4D2", fontSize: 12, fontWeight: "700" }}>
             TOTAL COLLECTÉ
           </Text>
           <Text
             style={{
-              color: "#FFF",
-              fontSize: 32,
+              color: "#FFFFFF",
+              fontSize: 34,
+              letterSpacing: 0,
               fontWeight: "900",
-              marginTop: 8,
+              marginTop: 7,
             }}
           >
             {formatFCFA(allTimeTotal)}
           </Text>
-          <Text style={{ color: "#7FE0C1", marginTop: 10 }}>
-            Total de tous les mois
+          <Text style={{ color: "#7FE0C1", fontSize: 12, marginTop: 8 }}>
+            Cumul sur tous les mois
           </Text>
         </View>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-          {cards.map((card) => {
+        <View
+          style={{
+            backgroundColor: "#FFFFFF",
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.border,
+            overflow: "hidden",
+          }}
+        >
+          {cards.map((card, index) => {
             const Icon = card.icon;
             return (
               <View
                 key={card.label}
                 style={{
-                  width: "48.5%",
-                  backgroundColor: "#FFF",
-                  borderRadius: 12,
-                  padding: 14,
-                  minHeight: 110,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  paddingHorizontal: 14,
+                  paddingVertical: 13,
+                  borderBottomWidth: index < cards.length - 1 ? 1 : 0,
+                  borderBottomColor: colors.border,
                 }}
               >
-                <Icon color={colors.primary} size={20} />
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 8,
+                    backgroundColor: "#EDF7F4",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
+                  }}
+                >
+                  <Icon color={colors.primary} size={19} />
+                </View>
+                <Text
+                  style={{
+                    flex: 1,
+                    color: colors.muted,
+                    fontSize: 13,
+                    fontWeight: "600",
+                  }}
+                >
+                  {card.label}
+                </Text>
                 <Text
                   style={{
                     color: colors.text,
-                    fontSize: card.label.includes("Contribution") ? 17 : 22,
+                    fontSize: card.label.includes("Contribution") ? 14 : 17,
                     fontWeight: "800",
-                    marginTop: 10,
+                    marginLeft: 8,
+                    textAlign: "right",
                   }}
                 >
                   {card.value}
-                </Text>
-                <Text
-                  style={{ color: colors.primary, fontSize: 12, marginTop: 6 }}
-                >
-                  {card.label}
                 </Text>
               </View>
             );
@@ -170,8 +218,8 @@ export default function DashboardScreen() {
             color: colors.text,
             fontSize: 17,
             fontWeight: "800",
-            marginTop: 22,
-            marginBottom: 8,
+            marginTop: 24,
+            marginBottom: 10,
           }}
         >
           Derniers versements
@@ -193,9 +241,10 @@ export default function DashboardScreen() {
               key={item.id}
               style={{
                 backgroundColor: "#FFF",
-                borderRadius: 8,
-                padding: 14,
-                marginBottom: 8,
+                borderBottomWidth: 1,
+                borderBottomColor: colors.border,
+                paddingVertical: 12,
+                paddingHorizontal: 2,
                 flexDirection: "row",
                 alignItems: "center",
               }}

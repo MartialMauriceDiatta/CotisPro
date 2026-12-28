@@ -14,12 +14,14 @@ import DateTimePicker, {
   type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ChevronDown } from "lucide-react-native";
 import { colors } from "@/core/theme/colors";
 import { createContribution, getMembers } from "@/core/database/database";
 import type { Member } from "@/types";
 
 export default function ContributionScreen() {
+  const insets = useSafeAreaInsets();
   const [members, setMembers] = useState<Member[]>([]);
   const [member, setMember] = useState<Member | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -106,241 +108,258 @@ export default function ContributionScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={{
           paddingHorizontal: 16,
-          paddingTop: 54,
-          paddingBottom: 30,
+          paddingTop: insets.top + 16,
+          paddingBottom: Math.max(insets.bottom + 16, 30),
         }}
       >
-      <Text
-        style={{
-          color: colors.text,
-          fontSize: 22,
-          fontWeight: "800",
-          marginBottom: 18,
-        }}
-      >
-        Nouveau versement
-      </Text>
-      <View style={{ backgroundColor: "#FFF", borderRadius: 12, padding: 16 }}>
         <Text
           style={{
-            color: colors.muted,
-            fontSize: 12,
-            fontWeight: "700",
-            marginBottom: 8,
-          }}
-        >
-          MEMBRE
-        </Text>
-        <Pressable
-          onPress={() => setPickerOpen(true)}
-          style={{
-            height: 52,
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: 8,
-            paddingHorizontal: 12,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 16,
-          }}
-        >
-          <Text style={{ color: member ? colors.text : colors.muted }}>
-            {member
-              ? `${member.first_name} ${member.last_name}`
-              : "Sélectionner un membre"}
-          </Text>
-          <ChevronDown size={18} color={colors.muted} />
-        </Pressable>
-        <Text
-          style={{
-            color: colors.muted,
-            fontSize: 12,
-            fontWeight: "700",
-            marginBottom: 8,
-          }}
-        >
-          MONTANT EN FCFA
-        </Text>
-        <TextInput
-          value={amount}
-          onChangeText={setAmount}
-          keyboardType="numeric"
-          placeholder="Ex. 25000"
-          style={{
-            height: 52,
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: 8,
-            paddingHorizontal: 12,
-            marginBottom: 16,
             color: colors.text,
-          }}
-        />
-        <Text
-          style={{
-            color: colors.muted,
-            fontSize: 12,
-            fontWeight: "700",
-            marginBottom: 8,
+            fontSize: 24,
+            fontWeight: "800",
+            marginBottom: 4,
           }}
         >
-          DATE DU VERSEMENT
+          Nouveau versement
         </Text>
-        <Pressable
-          onPress={() => setDatePickerOpen(true)}
+        <Text style={{ color: colors.muted, fontSize: 13, marginBottom: 16 }}>
+          Enregistrer une cotisation
+        </Text>
+        <View
           style={{
-            height: 52,
+            backgroundColor: "#FFF",
+            borderRadius: 12,
             borderWidth: 1,
             borderColor: colors.border,
-            borderRadius: 8,
-            paddingHorizontal: 12,
-            marginBottom: 16,
-            justifyContent: "center",
+            padding: 16,
           }}
         >
-          <Text style={{ color: colors.text }}>{date}</Text>
-        </Pressable>
-        {datePickerOpen && (
-          <>
-            <DateTimePicker
-              value={dateValue}
-              mode="date"
-              display={Platform.OS === "ios" ? "spinner" : "default"}
-              onChange={changeDate}
-              maximumDate={new Date()}
-            />
-            {Platform.OS === "ios" && (
-              <Pressable
-                onPress={() => setDatePickerOpen(false)}
-                style={{ alignSelf: "flex-end", marginBottom: 16, padding: 8 }}
-              >
-                <Text style={{ color: colors.primary, fontWeight: "700" }}>OK</Text>
-              </Pressable>
-            )}
-          </>
-        )}
-        <Text
-          style={{
-            color: colors.muted,
-            fontSize: 12,
-            fontWeight: "700",
-            marginBottom: 8,
-          }}
-        >
-          OBSERVATION
-        </Text>
-        <TextInput
-          value={note}
-          onChangeText={setNote}
-          multiline
-          placeholder="Facultatif"
-          style={{
-            minHeight: 72,
-            borderWidth: 1,
-            borderColor: colors.border,
-            borderRadius: 8,
-            padding: 12,
-            marginBottom: 16,
-            color: colors.text,
-            textAlignVertical: "top",
-          }}
-        />
-        <Pressable
-          onPress={submit}
-          style={{
-            height: 54,
-            borderRadius: 8,
-            backgroundColor: colors.primary,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Text style={{ color: "#FFF", fontWeight: "800" }}>
-            Confirmer le versement
-          </Text>
-        </Pressable>
-      </View>
-      <Modal
-        visible={pickerOpen}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setPickerOpen(false)}
-      >
-        <Pressable
-          onPress={() => setPickerOpen(false)}
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(16,43,63,0.35)",
-            justifyContent: "center",
-            padding: 20,
-          }}
-        >
-          <View
+          <Text
             style={{
-              backgroundColor: "#FFF",
-              borderRadius: 12,
-              maxHeight: 420,
-              padding: 10,
+              color: colors.muted,
+              fontSize: 12,
+              fontWeight: "700",
+              marginBottom: 8,
             }}
           >
-            <TextInput
-              value={memberSearch}
-              onChangeText={setMemberSearch}
-              placeholder="Rechercher un membre"
-              style={{
-                height: 46,
-                borderWidth: 1,
-                borderColor: colors.border,
-                borderRadius: 8,
-                paddingHorizontal: 12,
-                marginBottom: 8,
-                color: colors.text,
-              }}
-            />
-            {members.length === 0 ? (
-              <Text style={{ padding: 16, color: colors.muted }}>
-                Aucun membre actif.
-              </Text>
-            ) : (
-              members
-                .filter((item) =>
-                  `${item.first_name} ${item.last_name}`
-                    .toLowerCase()
-                    .includes(memberSearch.toLowerCase()),
-                )
-                .map((item) => (
+            MEMBRE
+          </Text>
+          <Pressable
+            onPress={() => setPickerOpen(true)}
+            style={{
+              height: 52,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 8,
+              paddingHorizontal: 12,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: 16,
+            }}
+          >
+            <Text style={{ color: member ? colors.text : colors.muted }}>
+              {member
+                ? `${member.first_name} ${member.last_name}`
+                : "Sélectionner un membre"}
+            </Text>
+            <ChevronDown size={18} color={colors.muted} />
+          </Pressable>
+          <Text
+            style={{
+              color: colors.muted,
+              fontSize: 12,
+              fontWeight: "700",
+              marginBottom: 8,
+            }}
+          >
+            MONTANT EN FCFA
+          </Text>
+          <TextInput
+            value={amount}
+            onChangeText={setAmount}
+            keyboardType="numeric"
+            placeholder="Ex. 25000"
+            style={{
+              height: 52,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 8,
+              paddingHorizontal: 12,
+              marginBottom: 16,
+              color: colors.text,
+            }}
+          />
+          <Text
+            style={{
+              color: colors.muted,
+              fontSize: 12,
+              fontWeight: "700",
+              marginBottom: 8,
+            }}
+          >
+            DATE DU VERSEMENT
+          </Text>
+          <Pressable
+            onPress={() => setDatePickerOpen(true)}
+            style={{
+              height: 52,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 8,
+              paddingHorizontal: 12,
+              marginBottom: 16,
+              justifyContent: "center",
+            }}
+          >
+            <Text style={{ color: colors.text }}>{date}</Text>
+          </Pressable>
+          {datePickerOpen && (
+            <>
+              <DateTimePicker
+                value={dateValue}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                onChange={changeDate}
+                maximumDate={new Date()}
+              />
+              {Platform.OS === "ios" && (
                 <Pressable
-                  key={item.id}
-                  onPress={() => {
-                    setMember(item);
-                    setMemberSearch("");
-                    setPickerOpen(false);
-                  }}
+                  onPress={() => setDatePickerOpen(false)}
                   style={{
-                    padding: 14,
-                    borderBottomWidth: 1,
-                    borderBottomColor: colors.border,
+                    alignSelf: "flex-end",
+                    marginBottom: 16,
+                    padding: 8,
                   }}
                 >
-                  <Text style={{ color: colors.text, fontWeight: "700" }}>
-                    {item.first_name} {item.last_name}
+                  <Text style={{ color: colors.primary, fontWeight: "700" }}>
+                    OK
                   </Text>
                 </Pressable>
-              ))
-            )}
-            {members.some((item) =>
-              `${item.first_name} ${item.last_name}`
-                .toLowerCase()
-                .includes(memberSearch.toLowerCase()),
-            ) === false && members.length > 0 ? (
-              <Text style={{ padding: 16, color: colors.muted }}>
-                Aucun membre trouvé.
-              </Text>
-            ) : null}
-          </View>
-        </Pressable>
-      </Modal>
+              )}
+            </>
+          )}
+          <Text
+            style={{
+              color: colors.muted,
+              fontSize: 12,
+              fontWeight: "700",
+              marginBottom: 8,
+            }}
+          >
+            OBSERVATION
+          </Text>
+          <TextInput
+            value={note}
+            onChangeText={setNote}
+            multiline
+            placeholder="Facultatif"
+            style={{
+              minHeight: 72,
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 8,
+              padding: 12,
+              marginBottom: 16,
+              color: colors.text,
+              textAlignVertical: "top",
+            }}
+          />
+          <Pressable
+            onPress={submit}
+            style={{
+              height: 54,
+              borderRadius: 8,
+              backgroundColor: colors.primary,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Text style={{ color: "#FFF", fontWeight: "800" }}>
+              Confirmer le versement
+            </Text>
+          </Pressable>
+        </View>
+        <Modal
+          visible={pickerOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setPickerOpen(false)}
+        >
+          <Pressable
+            onPress={() => setPickerOpen(false)}
+            style={{
+              flex: 1,
+              backgroundColor: "rgba(16,43,63,0.35)",
+              justifyContent: "center",
+              padding: 20,
+            }}
+          >
+            <View
+              style={{
+                backgroundColor: "#FFF",
+                borderRadius: 12,
+                maxHeight: 420,
+                padding: 10,
+              }}
+            >
+              <TextInput
+                value={memberSearch}
+                onChangeText={setMemberSearch}
+                placeholder="Rechercher un membre"
+                style={{
+                  height: 46,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  borderRadius: 8,
+                  paddingHorizontal: 12,
+                  marginBottom: 8,
+                  color: colors.text,
+                }}
+              />
+              {members.length === 0 ? (
+                <Text style={{ padding: 16, color: colors.muted }}>
+                  Aucun membre actif.
+                </Text>
+              ) : (
+                members
+                  .filter((item) =>
+                    `${item.first_name} ${item.last_name}`
+                      .toLowerCase()
+                      .includes(memberSearch.toLowerCase()),
+                  )
+                  .map((item) => (
+                    <Pressable
+                      key={item.id}
+                      onPress={() => {
+                        setMember(item);
+                        setMemberSearch("");
+                        setPickerOpen(false);
+                      }}
+                      style={{
+                        padding: 14,
+                        borderBottomWidth: 1,
+                        borderBottomColor: colors.border,
+                      }}
+                    >
+                      <Text style={{ color: colors.text, fontWeight: "700" }}>
+                        {item.first_name} {item.last_name}
+                      </Text>
+                    </Pressable>
+                  ))
+              )}
+              {members.some((item) =>
+                `${item.first_name} ${item.last_name}`
+                  .toLowerCase()
+                  .includes(memberSearch.toLowerCase()),
+              ) === false && members.length > 0 ? (
+                <Text style={{ padding: 16, color: colors.muted }}>
+                  Aucun membre trouvé.
+                </Text>
+              ) : null}
+            </View>
+          </Pressable>
+        </Modal>
       </ScrollView>
     </KeyboardAvoidingView>
   );
