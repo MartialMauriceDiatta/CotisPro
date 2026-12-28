@@ -1,12 +1,5 @@
 import { useCallback, useState } from "react";
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -25,18 +18,13 @@ import {
 
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets();
-  const today = new Date();
-  const [month, setMonth] = useState(currentMonth());
-  const [monthInput, setMonthInput] = useState(
-    String(today.getMonth() + 1).padStart(2, "0"),
-  );
-  const [yearInput, setYearInput] = useState(String(today.getFullYear()));
+  const [month] = useState(currentMonth());
   const [stats, setStats] = useState(getDashboardStats(currentMonth()));
   const [allTimeTotal, setAllTimeTotal] = useState(getAllTimeCollected());
   const [currentMonthTotal, setCurrentMonthTotal] = useState(
     getDashboardStats(currentMonth()).total,
   );
-  const [latest, setLatest] = useState(getLatestContributions(5));
+  const [latest, setLatest] = useState(getLatestContributions(10));
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(() => {
@@ -44,7 +32,7 @@ export default function DashboardScreen() {
       setStats(getDashboardStats(month));
       setAllTimeTotal(getAllTimeCollected());
       setCurrentMonthTotal(getDashboardStats(currentMonth()).total);
-      setLatest(getLatestContributions(5));
+      setLatest(getLatestContributions(10));
     } catch {}
   }, [month]);
 
@@ -155,62 +143,6 @@ export default function DashboardScreen() {
             Total de tous les mois
           </Text>
         </View>
-        {/* <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
-          <TextInput
-            value={monthInput}
-            onChangeText={setMonthInput}
-            keyboardType="number-pad"
-            maxLength={2}
-            placeholder="Mois"
-            style={{
-              flex: 1,
-              height: 44,
-              backgroundColor: "#FFF",
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: 8,
-              paddingHorizontal: 12,
-              color: colors.text,
-            }}
-          />
-          <TextInput
-            value={yearInput}
-            onChangeText={setYearInput}
-            keyboardType="number-pad"
-            maxLength={4}
-            placeholder="Année"
-            style={{
-              flex: 1.4,
-              height: 44,
-              backgroundColor: "#FFF",
-              borderWidth: 1,
-              borderColor: colors.border,
-              borderRadius: 8,
-              paddingHorizontal: 12,
-              color: colors.text,
-            }}
-          />
-          <Pressable
-            onPress={() => {
-              const monthNumber = Number(monthInput);
-              const yearNumber = Number(yearInput);
-              if (monthNumber >= 1 && monthNumber <= 12 && yearNumber >= 2000) {
-                setMonth(
-                  `${yearNumber}-${String(monthNumber).padStart(2, "0")}`,
-                );
-              }
-            }}
-            style={{
-              height: 44,
-              borderRadius: 8,
-              backgroundColor: colors.primary,
-              paddingHorizontal: 14,
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ color: "#FFF", fontWeight: "800" }}>Voir</Text>
-          </Pressable>
-        </View> */}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {cards.map((card) => {
             const Icon = card.icon;

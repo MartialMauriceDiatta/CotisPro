@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Plus, Search } from "lucide-react-native";
 import { colors } from "@/core/theme/colors";
 import {
@@ -23,6 +24,7 @@ import { formatDate, formatFCFA } from "@/core/utils/format";
 import type { Contribution, Member } from "@/types";
 
 export default function MembersScreen() {
+  const insets = useSafeAreaInsets();
   const [members, setMembers] = useState<Member[]>([]);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
@@ -280,8 +282,9 @@ export default function MembersScreen() {
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               maxHeight: "82%",
-              padding: 40,
-              paddingBottom: 40, 
+              paddingHorizontal: 20,
+              paddingTop: 20,
+              paddingBottom: Math.max(insets.bottom, 20),
             }}
           >
             <Text
@@ -377,7 +380,10 @@ export default function MembersScreen() {
           >
             <ScrollView
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ padding: 20, paddingBottom: 34 }}
+              contentContainerStyle={{
+                padding: 20,
+                paddingBottom: Math.max(insets.bottom + 16, 34),
+              }}
             >
               <Text
                 style={{
