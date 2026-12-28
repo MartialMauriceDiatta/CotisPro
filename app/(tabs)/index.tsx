@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { useFocusEffect } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ReceiptText,
   Users,
@@ -23,6 +24,7 @@ import {
 } from "@/core/database/database";
 
 export default function DashboardScreen() {
+  const insets = useSafeAreaInsets();
   const today = new Date();
   const [month, setMonth] = useState(currentMonth());
   const [monthInput, setMonthInput] = useState(
@@ -34,7 +36,7 @@ export default function DashboardScreen() {
   const [currentMonthTotal, setCurrentMonthTotal] = useState(
     getDashboardStats(currentMonth()).total,
   );
-  const [latest, setLatest] = useState(getLatestContributions(10));
+  const [latest, setLatest] = useState(getLatestContributions(5));
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(() => {
@@ -42,7 +44,7 @@ export default function DashboardScreen() {
       setStats(getDashboardStats(month));
       setAllTimeTotal(getAllTimeCollected());
       setCurrentMonthTotal(getDashboardStats(currentMonth()).total);
-      setLatest(getLatestContributions(10));
+      setLatest(getLatestContributions(5));
     } catch {}
   }, [month]);
 
@@ -86,7 +88,12 @@ export default function DashboardScreen() {
       }
     >
       <View
-        style={{ paddingHorizontal: 16, paddingTop: 54, paddingBottom: 16 }}
+        style={{
+          backgroundColor: colors.navy,
+          paddingHorizontal: 16,
+          paddingTop: insets.top + 12,
+          paddingBottom: 16,
+        }}
       >
         <View
           style={{
@@ -96,20 +103,18 @@ export default function DashboardScreen() {
           }}
         >
           <View>
-            <Text
-              style={{ color: colors.text, fontSize: 22, fontWeight: "800" }}
-            >
-              Vue d’ensemble
+            <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800" }}>
+              BIENVENUE
             </Text>
             <Text
               style={{
-                color: colors.primary,
+                color: "#7FE0C1",
                 marginTop: 4,
                 fontSize: 12,
                 fontWeight: "700",
               }}
             >
-              APERÇU UX
+              COLLECTE DE FONDS
             </Text>
           </View>
         </View>
@@ -150,7 +155,7 @@ export default function DashboardScreen() {
             Total de tous les mois
           </Text>
         </View>
-        <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+        {/* <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
           <TextInput
             value={monthInput}
             onChangeText={setMonthInput}
@@ -205,7 +210,7 @@ export default function DashboardScreen() {
           >
             <Text style={{ color: "#FFF", fontWeight: "800" }}>Voir</Text>
           </Pressable>
-        </View>
+        </View> */}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
           {cards.map((card) => {
             const Icon = card.icon;
