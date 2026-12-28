@@ -152,62 +152,56 @@ export default function DashboardScreen() {
             Cumul sur tous les mois
           </Text>
         </View>
-        <View
-          style={{
-            backgroundColor: "#FFFFFF",
-            borderRadius: 12,
-            borderWidth: 1,
-            borderColor: colors.border,
-            overflow: "hidden",
-          }}
-        >
-          {cards.map((card, index) => {
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          {cards.map((card) => {
             const Icon = card.icon;
             return (
               <View
                 key={card.label}
                 style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingHorizontal: 14,
-                  paddingVertical: 13,
-                  borderBottomWidth: index < cards.length - 1 ? 1 : 0,
-                  borderBottomColor: colors.border,
+                  width: "48.5%",
+                  minHeight: 112,
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  padding: 14,
                 }}
               >
                 <View
                   style={{
-                    width: 36,
-                    height: 36,
+                    width: 34,
+                    height: 34,
                     borderRadius: 8,
                     backgroundColor: "#EDF7F4",
                     alignItems: "center",
                     justifyContent: "center",
-                    marginRight: 12,
                   }}
                 >
                   <Icon color={colors.primary} size={19} />
                 </View>
                 <Text
                   style={{
-                    flex: 1,
-                    color: colors.muted,
-                    fontSize: 13,
-                    fontWeight: "600",
+                    color: colors.text,
+                    fontSize: card.label.includes("Contribution") ? 16 : 21,
+                    fontWeight: "800",
+                    marginTop: 9,
                   }}
+                  numberOfLines={1}
                 >
-                  {card.label}
+                  {card.value}
                 </Text>
                 <Text
                   style={{
-                    color: colors.text,
-                    fontSize: card.label.includes("Contribution") ? 14 : 17,
-                    fontWeight: "800",
-                    marginLeft: 8,
-                    textAlign: "right",
+                    color: colors.muted,
+                    fontSize: 11,
+                    lineHeight: 15,
+                    fontWeight: "600",
+                    marginTop: 4,
                   }}
+                  numberOfLines={2}
                 >
-                  {card.value}
+                  {card.label}
                 </Text>
               </View>
             );
