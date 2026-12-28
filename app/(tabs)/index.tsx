@@ -24,7 +24,7 @@ export default function DashboardScreen() {
   const [currentMonthTotal, setCurrentMonthTotal] = useState(
     getDashboardStats(currentMonth()).total,
   );
-  const [latest, setLatest] = useState(getLatestContributions(10));
+  const [latest, setLatest] = useState(getLatestContributions(5));
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(() => {
@@ -32,7 +32,7 @@ export default function DashboardScreen() {
       setStats(getDashboardStats(month));
       setAllTimeTotal(getAllTimeCollected());
       setCurrentMonthTotal(getDashboardStats(currentMonth()).total);
-      setLatest(getLatestContributions(10));
+      setLatest(getLatestContributions(5));
     } catch {}
   }, [month]);
 
@@ -78,42 +78,30 @@ export default function DashboardScreen() {
       <View
         style={{
           backgroundColor: colors.navy,
-          paddingHorizontal: 16,
-          paddingTop: insets.top + 12,
-          paddingBottom: 16,
+          height: insets.top + 12,
         }}
-      >
-        <View
+      />
+      <View style={{ paddingHorizontal: 16, paddingTop: 18 }}>
+        <Text style={{ color: colors.text, fontSize: 22, fontWeight: "800" }}>
+          Bienvenue sur CotisPro
+        </Text>
+        <Text
           style={{
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
+            color: colors.primary,
+            marginTop: 5,
+            fontSize: 13,
+            fontWeight: "700",
+            marginBottom: 14,
           }}
         >
-          <View>
-            <Text style={{ color: "#FFFFFF", fontSize: 22, fontWeight: "800" }}>
-              BIENVENUE
-            </Text>
-            <Text
-              style={{
-                color: "#7FE0C1",
-                marginTop: 4,
-                fontSize: 12,
-                fontWeight: "700",
-              }}
-            >
-              COLLECTE DE FONDS
-            </Text>
-          </View>
-        </View>
-      </View>
-      <View style={{ paddingHorizontal: 16 }}>
+          Gestion des cotisations
+        </Text>
         <Text
           style={{
             color: colors.muted,
             fontSize: 12,
             fontWeight: "700",
-            marginBottom: 8,
+            marginBottom: 10,
           }}
         >
           MOIS EN COURS - {month}
@@ -123,7 +111,7 @@ export default function DashboardScreen() {
             backgroundColor: colors.navy,
             borderRadius: 16,
             padding: 16,
-            marginBottom: 14,
+            marginBottom: 16,
           }}
         >
           <Text style={{ color: "#C7D7E4", fontSize: 12, fontWeight: "700" }}>
