@@ -281,6 +281,7 @@ export default function MembersScreen() {
               borderTopRightRadius: 16,
               maxHeight: "82%",
               padding: 40,
+              paddingBottom: 40, 
             }}
           >
             <Text
